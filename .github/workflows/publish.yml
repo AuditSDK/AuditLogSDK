@@ -1,0 +1,36 @@
+name: Publish npm packages
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @auditsdk/schema test
+      - run: pnpm --filter @auditsdk/sdk test
+      - run: pnpm --filter @auditsdk/schema build
+      - run: pnpm --filter @auditsdk/sdk build
+      # Schema first so the SDK dependency resolves on the registry
+      - name: Publish @auditsdk/schema
+        run: pnpm --filter @auditsdk/schema publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish @auditsdk/sdk
+        run: pnpm --filter @auditsdk/sdk publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
