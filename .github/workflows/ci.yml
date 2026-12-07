@@ -17,10 +17,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @auditsdk/schema test
-      - run: pnpm --filter @auditsdk/sdk test
       - run: pnpm --filter @auditsdk/schema build
+      - run: pnpm --filter @auditsdk/schema test
       - run: pnpm --filter @auditsdk/sdk build
+      - run: pnpm --filter @auditsdk/sdk test
       - run: pnpm --filter @auditsdk/streaming build
       - run: pnpm --filter @auditsdk/storage build
       - run: pnpm --filter @auditsdk/api build
