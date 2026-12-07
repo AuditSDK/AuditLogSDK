@@ -4,7 +4,7 @@ This guide shows how to emit audit events from your product using `@auditsdk/sdk
 
 ## What you need
 
-1. **An AuditLog API endpoint** (self-hosted or future managed cloud)
+1. **An AuditLog API endpoint** — [self-host now](./SELF_HOSTING.md); **managed cloud coming soon**
 2. **An ingest API key** scoped to your tenant
 3. **The TypeScript SDK** in your application
 
@@ -201,7 +201,11 @@ Or use the Investigation dashboard (`apps/dashboard`) for filters, timelines, an
 
 ---
 
-## 8. Self-host the platform (for your app to talk to)
+## 8. Self-host the platform (available now)
+
+Follow the full guide: **[SELF_HOSTING.md](./SELF_HOSTING.md)**.
+
+Short version:
 
 ```bash
 git clone https://github.com/AuditSDK/AuditLogSDK.git
@@ -216,16 +220,7 @@ pnpm --filter @auditsdk/dashboard dev
 
 Point your app’s `AUDIT_API_URL` at the API (`http://localhost:3001` locally).
 
-Default local keys (tenant `demo`):
-
-| Key | Scopes |
-|---|---|
-| `dev-ingest-key` | ingest |
-| `dev-query-key` | query, verify |
-| `dev-admin-key` | ingest, query, verify |
-
-Production: set `AUDIT_API_KEYS` as  
-`key:tenantId:scopes:name` (scopes pipe-separated), comma-separated for multiple keys.
+**Managed cloud is coming soon** — same SDK; you will only change `AUDIT_API_URL` and `AUDIT_API_KEY`.
 
 ---
 
