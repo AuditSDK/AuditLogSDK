@@ -1,5 +1,5 @@
 import { MongoClient, type Collection, type Db, ObjectId } from "mongodb";
-import type { AuditEvent } from "@auditlog/schema";
+import type { AuditEvent } from "@auditsdk/schema";
 import type {
   EventStreamConsumer,
   EventStreamPublisher,

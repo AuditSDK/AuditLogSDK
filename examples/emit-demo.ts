@@ -1,7 +1,7 @@
 /**
  * Smoke demo: emit a few audit events via the SDK.
  *
- *   pnpm --filter @auditlog/sdk build
+ *   pnpm --filter @auditsdk/sdk build
  *   pnpm exec tsx examples/emit-demo.ts
  */
 import { AuditClient } from "../packages/sdk/src/client";

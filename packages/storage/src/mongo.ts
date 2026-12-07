@@ -7,7 +7,7 @@ import {
   type AuditQuery,
   type ChainVerificationResult,
   type IntegrityMeta,
-} from "@auditlog/schema";
+} from "@auditsdk/schema";
 import type { AuditStorage } from "./types";
 
 const COLLECTION = "audit_events";

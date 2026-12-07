@@ -1,4 +1,4 @@
-import type { AuditEvent } from "@auditlog/schema";
+import type { AuditEvent } from "@auditsdk/schema";
 
 export interface StreamMessage {
   id: string;

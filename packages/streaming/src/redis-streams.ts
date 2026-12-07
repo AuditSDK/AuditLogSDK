@@ -1,5 +1,5 @@
 import Redis from "ioredis";
-import type { AuditEvent } from "@auditlog/schema";
+import type { AuditEvent } from "@auditsdk/schema";
 import type {
   EventStreamConsumer,
   EventStreamPublisher,

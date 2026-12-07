@@ -9,8 +9,8 @@ COPY apps ./apps
 RUN pnpm install --frozen-lockfile=false
 
 FROM deps AS build
-RUN pnpm build --filter=@auditlog/schema --filter=@auditlog/streaming --filter=@auditlog/storage --filter=@auditlog/sdk --filter=@auditlog/api --filter=@auditlog/worker
-RUN pnpm --filter=@auditlog/dashboard build
+RUN pnpm build --filter=@auditsdk/schema --filter=@auditsdk/streaming --filter=@auditsdk/storage --filter=@auditsdk/sdk --filter=@auditsdk/api --filter=@auditsdk/worker
+RUN pnpm --filter=@auditsdk/dashboard build
 
 FROM base AS api
 COPY --from=deps /app /app

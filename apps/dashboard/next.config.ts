@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@auditlog/schema"],
+  transpilePackages: ["@auditsdk/schema"],
 };
 
 export default nextConfig;

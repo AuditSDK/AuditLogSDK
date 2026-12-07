@@ -1,5 +1,5 @@
 import { Global, Module, OnModuleInit, Inject } from "@nestjs/common";
-import { MongoAuditStorage } from "@auditlog/storage";
+import { MongoAuditStorage } from "@auditsdk/storage";
 import { config } from "../config";
 
 export const AUDIT_STORAGE = "AUDIT_STORAGE";

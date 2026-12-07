@@ -1,5 +1,5 @@
 {
-  "name": "@auditlog/streaming",
+  "name": "@auditsdk/streaming",
   "version": "0.1.0",
   "private": true,
   "main": "./dist/index.js",
@@ -17,7 +17,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@auditlog/schema": "workspace:*",
+    "@auditsdk/schema": "workspace:*",
     "ioredis": "^5.4.2",
     "mongodb": "^6.12.0"
   },

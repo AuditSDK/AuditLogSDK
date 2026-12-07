@@ -9,8 +9,8 @@ import {
   normalizeAuditEvent,
   type AuditEvent,
   type AuditEventInput,
-} from "@auditlog/schema";
-import type { EventStreamPublisher } from "@auditlog/streaming";
+} from "@auditsdk/schema";
+import type { EventStreamPublisher } from "@auditsdk/streaming";
 import { STREAM_PUBLISHER } from "../streaming/streaming.module";
 import type { AuthContext } from "../auth/auth.types";
 

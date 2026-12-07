@@ -1,19 +1,19 @@
-# `@auditlog/sdk`
+# `@auditsdk/sdk`
 
 TypeScript client for emitting CloudEvents-compatible audit events into an AuditLog platform.
 
 ## Install
 
 ```bash
-npm install @auditlog/sdk @auditlog/schema
+npm install @auditsdk/sdk @auditsdk/schema
 # or
-pnpm add @auditlog/sdk @auditlog/schema
+pnpm add @auditsdk/sdk @auditsdk/schema
 ```
 
 ## Quick start
 
 ```ts
-import { AuditClient } from "@auditlog/sdk";
+import { AuditClient } from "@auditsdk/sdk";
 
 const audit = new AuditClient({
   endpoint: process.env.AUDIT_API_URL!,      // e.g. https://audit.example.com

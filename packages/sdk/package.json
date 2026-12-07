@@ -1,5 +1,5 @@
 {
-  "name": "@auditlog/sdk",
+  "name": "@auditsdk/sdk",
   "version": "0.1.0",
   "description": "TypeScript SDK for emitting CloudEvents-compatible audit events to AuditLog",
   "license": "MIT",
@@ -45,7 +45,7 @@
     "prepublishOnly": "pnpm run build && pnpm test"
   },
   "dependencies": {
-    "@auditlog/schema": "workspace:*"
+    "@auditsdk/schema": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22",

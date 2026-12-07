@@ -1,9 +1,9 @@
-# `@auditlog/schema`
+# `@auditsdk/schema`
 
 Canonical audit event types, Zod validators, JSON Schema, redaction, and tamper-evident hash helpers.
 
 ```ts
-import { normalizeAuditEvent, attachIntegrity } from "@auditlog/schema";
+import { normalizeAuditEvent, attachIntegrity } from "@auditsdk/schema";
 
 const event = normalizeAuditEvent({
   source: "urn:service:api",
@@ -17,4 +17,4 @@ const event = normalizeAuditEvent({
 });
 ```
 
-JSON Schema export: `@auditlog/schema/json-schema`
+JSON Schema export: `@auditsdk/schema/json-schema`

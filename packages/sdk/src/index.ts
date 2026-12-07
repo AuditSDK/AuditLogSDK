@@ -6,4 +6,4 @@ export type {
   Actor,
   Target,
   FieldChange,
-} from "@auditlog/schema";
+} from "@auditsdk/schema";

@@ -1,6 +1,6 @@
 # Integrating AuditLog into any application
 
-This guide shows how to emit audit events from your product using `@auditlog/sdk`, and how to run or connect to the AuditLog platform.
+This guide shows how to emit audit events from your product using `@auditsdk/sdk`, and how to run or connect to the AuditLog platform.
 
 ## What you need
 
@@ -9,7 +9,7 @@ This guide shows how to emit audit events from your product using `@auditlog/sdk
 3. **The TypeScript SDK** in your application
 
 ```
-Your app  ──@auditlog/sdk──▶  AuditLog API  ──stream──▶  Worker  ──▶  MongoDB
+Your app  ──@auditsdk/sdk──▶  AuditLog API  ──stream──▶  Worker  ──▶  MongoDB
                                                                   │
                                                          Investigation UI
 ```
@@ -19,16 +19,16 @@ Your app  ──@auditlog/sdk──▶  AuditLog API  ──stream──▶  Wor
 ## 1. Install the SDK
 
 ```bash
-npm install @auditlog/sdk @auditlog/schema
-# pnpm add @auditlog/sdk @auditlog/schema
-# yarn add @auditlog/sdk @auditlog/schema
+npm install @auditsdk/sdk @auditsdk/schema
+# pnpm add @auditsdk/sdk @auditsdk/schema
+# yarn add @auditsdk/sdk @auditsdk/schema
 ```
 
 Until packages are published to npm, install from the monorepo path or a git tag:
 
 ```bash
 # local monorepo (during development)
-pnpm add @auditlog/sdk@workspace:* @auditlog/schema@workspace:*
+pnpm add @auditsdk/sdk@workspace:* @auditsdk/schema@workspace:*
 
 # or from GitHub after you push tags
 npm install github:AuditSDK/AuditLogSDK#v0.1.0
@@ -53,7 +53,7 @@ Never ship ingest keys in browser code. Emit audits from your **backend**, worke
 
 ```ts
 // src/lib/audit.ts
-import { AuditClient } from "@auditlog/sdk";
+import { AuditClient } from "@auditsdk/sdk";
 
 export const audit = new AuditClient({
   endpoint: process.env.AUDIT_API_URL!,
@@ -209,9 +209,9 @@ cd AuditLogSDK
 pnpm install && pnpm build
 docker compose up -d mongo redis
 
-STREAM_DRIVER=redis pnpm --filter @auditlog/api dev
-STREAM_DRIVER=redis pnpm --filter @auditlog/worker dev
-pnpm --filter @auditlog/dashboard dev
+STREAM_DRIVER=redis pnpm --filter @auditsdk/api dev
+STREAM_DRIVER=redis pnpm --filter @auditsdk/worker dev
+pnpm --filter @auditsdk/dashboard dev
 ```
 
 Point your app’s `AUDIT_API_URL` at the API (`http://localhost:3001` locally).
@@ -243,8 +243,8 @@ Production: set `AUDIT_API_KEYS` as
 
 ## 10. Schema reference
 
-- TypeScript types + Zod: `@auditlog/schema`
-- JSON Schema: `@auditlog/schema/json-schema`
+- TypeScript types + Zod: `@auditsdk/schema`
+- JSON Schema: `@auditsdk/schema/json-schema`
 - Envelope: CloudEvents 1.0 compatible
 - Classification fields: OCSF-inspired (mapping only; not claiming OCSF compliance)
 

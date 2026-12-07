@@ -1,5 +1,5 @@
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
-import type { AuditEventInput } from "@auditlog/schema";
+import type { AuditEventInput } from "@auditsdk/schema";
 import { ApiKeyGuard } from "../auth/auth.guard";
 import { Auth } from "../auth/auth.decorator";
 import { Scopes } from "../auth/scopes.decorator";

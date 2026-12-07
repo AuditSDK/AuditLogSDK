@@ -1,4 +1,4 @@
-import type { AuditEvent } from "@auditlog/schema";
+import type { AuditEvent } from "@auditsdk/schema";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY ?? "dev-admin-key";

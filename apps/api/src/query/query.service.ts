@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { AuditQuerySchema, type AuditQuery } from "@auditlog/schema";
-import type { AuditStorage } from "@auditlog/storage";
+import { AuditQuerySchema, type AuditQuery } from "@auditsdk/schema";
+import type { AuditStorage } from "@auditsdk/storage";
 import { AUDIT_STORAGE } from "../storage/storage.module";
 import type { AuthContext } from "../auth/auth.types";
 

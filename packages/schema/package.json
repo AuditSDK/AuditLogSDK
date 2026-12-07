@@ -1,5 +1,5 @@
 {
-  "name": "@auditlog/schema",
+  "name": "@auditsdk/schema",
   "version": "0.1.0",
   "description": "Canonical audit event schema, Zod validators, JSON Schema, and integrity helpers",
   "license": "MIT",

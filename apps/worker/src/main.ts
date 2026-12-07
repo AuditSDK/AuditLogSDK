@@ -1,10 +1,10 @@
-import { validateAuditEvent } from "@auditlog/schema";
+import { validateAuditEvent } from "@auditsdk/schema";
 import {
   MongoOutboxConsumer,
   RedisStreamConsumer,
   type EventStreamConsumer,
-} from "@auditlog/streaming";
-import { MongoAuditStorage } from "@auditlog/storage";
+} from "@auditsdk/streaming";
+import { MongoAuditStorage } from "@auditsdk/storage";
 
 async function createConsumer(): Promise<EventStreamConsumer> {
   const driver = process.env.STREAM_DRIVER ?? "redis";

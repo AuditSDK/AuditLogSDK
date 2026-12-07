@@ -3,7 +3,7 @@ import type {
   AuditQuery,
   ChainVerificationResult,
   IntegrityMeta,
-} from "@auditlog/schema";
+} from "@auditsdk/schema";
 
 export interface AuditFacets {
   activities: string[];

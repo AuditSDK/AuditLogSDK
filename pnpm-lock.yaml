@@ -23,13 +23,13 @@ importers:
 
   apps/api:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../../packages/schema
-      '@auditlog/storage':
+      '@auditsdk/storage':
         specifier: workspace:*
         version: link:../../packages/storage
-      '@auditlog/streaming':
+      '@auditsdk/streaming':
         specifier: workspace:*
         version: link:../../packages/streaming
       '@nestjs/common':
@@ -69,7 +69,7 @@ importers:
 
   apps/dashboard:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../../packages/schema
       next:
@@ -97,13 +97,13 @@ importers:
 
   apps/worker:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../../packages/schema
-      '@auditlog/storage':
+      '@auditsdk/storage':
         specifier: workspace:*
         version: link:../../packages/storage
-      '@auditlog/streaming':
+      '@auditsdk/streaming':
         specifier: workspace:*
         version: link:../../packages/streaming
     devDependencies:
@@ -135,7 +135,7 @@ importers:
 
   packages/sdk:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -151,7 +151,7 @@ importers:
 
   packages/storage:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../schema
       mongodb:
@@ -167,7 +167,7 @@ importers:
 
   packages/streaming:
     dependencies:
-      '@auditlog/schema':
+      '@auditsdk/schema':
         specifier: workspace:*
         version: link:../schema
       ioredis:

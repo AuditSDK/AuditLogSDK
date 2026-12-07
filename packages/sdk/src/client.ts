@@ -2,7 +2,7 @@ import {
   normalizeAuditEvent,
   type AuditEvent,
   type AuditEventInput,
-} from "@auditlog/schema";
+} from "@auditsdk/schema";
 
 export interface AuditClientOptions {
   /** Base URL of the ingest API, e.g. http://localhost:3001 */

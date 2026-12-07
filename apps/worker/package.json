@@ -1,5 +1,5 @@
 {
-  "name": "@auditlog/worker",
+  "name": "@auditsdk/worker",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,9 +10,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@auditlog/schema": "workspace:*",
-    "@auditlog/streaming": "workspace:*",
-    "@auditlog/storage": "workspace:*"
+    "@auditsdk/schema": "workspace:*",
+    "@auditsdk/streaming": "workspace:*",
+    "@auditsdk/storage": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

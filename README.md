@@ -12,7 +12,7 @@ Open-source, self-hostable audit logging platform: one event schema, easy ingest
 ## Architecture
 
 ```
-Your app ──▶ @auditlog/sdk ──▶ NestJS API (/v1/events)
+Your app ──▶ @auditsdk/sdk ──▶ NestJS API (/v1/events)
                                    │
                                    ▼
                          Redis Streams (or Mongo outbox)
@@ -35,8 +35,8 @@ apps/
   worker/      Stream → MongoDB processor
   dashboard/   Investigation UI (filters, timeline, integrity)
 packages/
-  schema/      Types, Zod, JSON Schema, redaction, integrity  → @auditlog/schema
-  sdk/         Developer client                              → @auditlog/sdk
+  schema/      Types, Zod, JSON Schema, redaction, integrity  → @auditsdk/schema
+  sdk/         Developer client                              → @auditsdk/sdk
   streaming/   Publisher/consumer (Redis + Mongo outbox)
   storage/     AuditStorage + MongoDB
 docs/
@@ -51,9 +51,9 @@ pnpm install
 pnpm build
 docker compose up -d mongo redis   # or use existing Mongo; STREAM_DRIVER=mongo if no Redis
 
-STREAM_DRIVER=mongo pnpm --filter @auditlog/api dev
-STREAM_DRIVER=mongo pnpm --filter @auditlog/worker dev
-pnpm --filter @auditlog/dashboard dev
+STREAM_DRIVER=mongo pnpm --filter @auditsdk/api dev
+STREAM_DRIVER=mongo pnpm --filter @auditsdk/worker dev
+pnpm --filter @auditsdk/dashboard dev
 ```
 
 - API: http://localhost:3001  
@@ -69,11 +69,11 @@ pnpm smoke
 ## Integrate into your app
 
 ```bash
-npm install @auditlog/sdk @auditlog/schema
+npm install @auditsdk/sdk @auditsdk/schema
 ```
 
 ```ts
-import { AuditClient } from "@auditlog/sdk";
+import { AuditClient } from "@auditsdk/sdk";
 
 const audit = new AuditClient({
   endpoint: process.env.AUDIT_API_URL!,

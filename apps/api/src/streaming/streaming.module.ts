@@ -3,7 +3,7 @@ import {
   MongoOutboxPublisher,
   RedisStreamPublisher,
   type EventStreamPublisher,
-} from "@auditlog/streaming";
+} from "@auditsdk/streaming";
 import { config } from "../config";
 
 export const STREAM_PUBLISHER = "STREAM_PUBLISHER";

@@ -1,4 +1,4 @@
-# Publishing `@auditlog/schema` and `@auditlog/sdk`
+# Publishing `@auditsdk/schema` and `@auditsdk/sdk`
 
 This document explains **where** to publish the packages and **how** to release them so other projects can `npm install` them.
 
@@ -6,8 +6,8 @@ This document explains **where** to publish the packages and **how** to release 
 
 | Artifact | Where to publish | Consumers |
 |---|---|---|
-| `@auditlog/schema` | npm public registry | Any language tooling that imports types/JSON Schema; required by SDK |
-| `@auditlog/sdk` | npm public registry | Node/TypeScript applications |
+| `@auditsdk/schema` | npm public registry | Any language tooling that imports types/JSON Schema; required by SDK |
+| `@auditsdk/sdk` | npm public registry | Node/TypeScript applications |
 | Platform (api/worker/dashboard) | GitHub + Docker images (GHCR) | Operators self-hosting AuditLog |
 | Future managed cloud | Your SaaS | Teams that do not want to self-host |
 
@@ -19,7 +19,7 @@ This document explains **where** to publish the packages and **how** to release 
 
 1. A GitHub (or GitLab) repository for this monorepo
 2. An [npmjs.com](https://www.npmjs.com) account (or org)
-3. Decide the npm scope: `@auditlog` (create the org on npm) **or** rename packages to your org, e.g. `@acme/audit-sdk`
+3. npm scope: [`@auditsdk`](https://www.npmjs.com/org/auditsdk)
 4. Node 18+, pnpm 9+
 
 GitHub organization: [AuditSDK](https://github.com/AuditSDK).
@@ -30,8 +30,8 @@ GitHub organization: [AuditSDK](https://github.com/AuditSDK).
 
 Publishable packages live in:
 
-- `packages/schema` → `@auditlog/schema`
-- `packages/sdk` → `@auditlog/sdk` (depends on schema)
+- `packages/schema` → `@auditsdk/schema`
+- `packages/sdk` → `@auditsdk/sdk` (depends on schema)
 
 They already include:
 
@@ -76,17 +76,17 @@ npm whoami
 
 ```bash
 pnpm install
-pnpm --filter @auditlog/schema test
-pnpm --filter @auditlog/sdk test
-pnpm --filter @auditlog/schema build
-pnpm --filter @auditlog/sdk build
+pnpm --filter @auditsdk/schema test
+pnpm --filter @auditsdk/sdk test
+pnpm --filter @auditsdk/schema build
+pnpm --filter @auditsdk/sdk build
 ```
 
 Dry-run pack:
 
 ```bash
-pnpm --filter @auditlog/schema exec npm pack --dry-run
-pnpm --filter @auditlog/sdk exec npm pack --dry-run
+pnpm --filter @auditsdk/schema exec npm pack --dry-run
+pnpm --filter @auditsdk/sdk exec npm pack --dry-run
 ```
 
 Confirm `dist/**` and `json-schema/**` are included; `src/` and tests are not.
@@ -98,7 +98,7 @@ Confirm `dist/**` and `json-schema/**` are included; `src/` and tests are not.
 In the monorepo, SDK depends on:
 
 ```json
-"@auditlog/schema": "workspace:*"
+"@auditsdk/schema": "workspace:*"
 ```
 
 npm cannot publish `workspace:*`. Before publishing the SDK, point it at the published version:
@@ -107,26 +107,26 @@ npm cannot publish `workspace:*`. Before publishing the SDK, point it at the pub
 
 ```bash
 # 1) publish schema
-pnpm --filter @auditlog/schema publish --access public
+pnpm --filter @auditsdk/schema publish --access public
 
 # 2) in packages/sdk/package.json set:
-#    "@auditlog/schema": "^0.1.0"
+#    "@auditsdk/schema": "^0.1.0"
 # 3) pnpm install
 # 4) publish sdk
-pnpm --filter @auditlog/sdk publish --access public
+pnpm --filter @auditsdk/sdk publish --access public
 ```
 
 **Option B — use changesets / pnpm publish -r**
 
 ```bash
 # after configuring .npmrc and replacing workspace protocol on publish
-pnpm -r publish --access public --filter @auditlog/schema --filter @auditlog/sdk
+pnpm -r publish --access public --filter @auditsdk/schema --filter @auditsdk/sdk
 ```
 
 pnpm can rewrite `workspace:*` to the real version during `pnpm publish` when both packages are released from the same workspace. Prefer:
 
 ```bash
-pnpm publish -r --filter @auditlog/schema --filter @auditlog/sdk --access public
+pnpm publish -r --filter @auditsdk/schema --filter @auditsdk/sdk --access public
 ```
 
 (Order: schema must be on the registry before SDK consumers install; releasing both in one `pnpm -r publish` is fine if schema is published first in the recursive order.)
@@ -143,14 +143,14 @@ git pull
 # e.g. 0.1.0 → 0.1.1
 
 pnpm install
-pnpm --filter @auditlog/schema test
-pnpm --filter @auditlog/sdk test
+pnpm --filter @auditsdk/schema test
+pnpm --filter @auditsdk/sdk test
 
-pnpm --filter @auditlog/schema publish --access public
-pnpm --filter @auditlog/sdk publish --access public
+pnpm --filter @auditsdk/schema publish --access public
+pnpm --filter @auditsdk/sdk publish --access public
 
 git add packages/*/package.json pnpm-lock.yaml
-git commit -m "chore: release @auditlog/schema and @auditlog/sdk v0.1.0"
+git commit -m "chore: release @auditsdk/schema and @auditsdk/sdk v0.1.0"
 git tag v0.1.0
 git push && git push --tags
 ```
@@ -184,14 +184,14 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @auditlog/schema test
-      - run: pnpm --filter @auditlog/sdk test
-      - run: pnpm --filter @auditlog/schema build
-      - run: pnpm --filter @auditlog/sdk build
-      - run: pnpm --filter @auditlog/schema publish --access public --no-git-checks
+      - run: pnpm --filter @auditsdk/schema test
+      - run: pnpm --filter @auditsdk/sdk test
+      - run: pnpm --filter @auditsdk/schema build
+      - run: pnpm --filter @auditsdk/sdk build
+      - run: pnpm --filter @auditsdk/schema publish --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - run: pnpm --filter @auditlog/sdk publish --access public --no-git-checks
+      - run: pnpm --filter @auditsdk/sdk publish --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
@@ -236,14 +236,14 @@ Document image tags next to each GitHub Release.
 ```bash
 mkdir /tmp/auditlog-smoke && cd /tmp/auditlog-smoke
 npm init -y
-npm install @auditlog/sdk @auditlog/schema
-node -e "const { AuditClient } = require('@auditlog/sdk'); console.log(typeof AuditClient)"
+npm install @auditsdk/sdk @auditsdk/schema
+node -e "const { AuditClient } = require('@auditsdk/sdk'); console.log(typeof AuditClient)"
 ```
 
 Update your app docs / README install snippet from workspace paths to:
 
 ```bash
-npm install @auditlog/sdk @auditlog/schema
+npm install @auditsdk/sdk @auditsdk/schema
 ```
 
 ---
@@ -259,7 +259,7 @@ npm install @auditlog/sdk @auditlog/schema
 ## 11. Checklist
 
 - [ ] Confirm GitHub org `AuditSDK` links in package.json / docs
-- [ ] npm org/scope created
+- [x] npm org/scope created (`@auditsdk`)
 - [ ] `NPM_TOKEN` in CI (or local `npm login`)
 - [ ] Tests green
 - [ ] Schema published before / with SDK
