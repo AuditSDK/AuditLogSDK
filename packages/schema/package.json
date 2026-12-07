@@ -1,0 +1,60 @@
+{
+  "name": "@auditlog/schema",
+  "version": "0.1.0",
+  "description": "Canonical audit event schema, Zod validators, JSON Schema, and integrity helpers",
+  "license": "MIT",
+  "author": "AuditLog Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AuditSDK/AuditLogSDK.git",
+    "directory": "packages/schema"
+  },
+  "homepage": "https://github.com/AuditSDK/AuditLogSDK#readme",
+  "bugs": {
+    "url": "https://github.com/AuditSDK/AuditLogSDK/issues"
+  },
+  "keywords": [
+    "audit",
+    "schema",
+    "cloudevents",
+    "ocsf",
+    "zod",
+    "json-schema"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "json-schema",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./json-schema": "./json-schema/audit-event.schema.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm run build && pnpm test"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

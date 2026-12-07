@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auditlog.dev/schemas/audit-event.schema.json",
+  "title": "AuditEvent",
+  "description": "CloudEvents 1.0 compatible envelope with OCSF-inspired audit data extension. Mapping-only; not claiming OCSF compliance.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "format": "uuid" },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "minLength": 1 },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "subject": { "type": "string" },
+    "data": { "$ref": "#/$defs/AuditData" }
+  },
+  "$defs": {
+    "Actor": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["user", "service", "system", "api_key"]
+        },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "ip": { "type": "string" },
+        "user_agent": { "type": "string" },
+        "session_id": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Target": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "FieldChange": {
+      "type": "object",
+      "required": ["field"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "before": true,
+        "after": true
+      }
+    },
+    "IntegrityMeta": {
+      "type": "object",
+      "required": ["event_hash", "prev_hash", "sequence"],
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "prev_hash": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            { "type": "null" }
+          ]
+        },
+        "sequence": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "AuditData": {
+      "type": "object",
+      "required": ["activity_name", "status", "tenant_id", "actor"],
+      "additionalProperties": false,
+      "properties": {
+        "activity_name": { "type": "string", "minLength": 1 },
+        "activity_id": { "type": "integer" },
+        "category_name": { "type": "string" },
+        "class_name": { "type": "string" },
+        "severity": {
+          "type": "string",
+          "enum": ["informational", "low", "medium", "high", "critical"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "failure", "unknown"]
+        },
+        "status_code": { "type": "string" },
+        "status_detail": { "type": "string" },
+        "tenant_id": { "type": "string", "minLength": 1 },
+        "actor": { "$ref": "#/$defs/Actor" },
+        "target": { "$ref": "#/$defs/Target" },
+        "changes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FieldChange" }
+        },
+        "metadata": { "type": "object" },
+        "correlation_id": { "type": "string" },
+        "request_id": { "type": "string" },
+        "redacted_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "integrity": { "$ref": "#/$defs/IntegrityMeta" }
+      }
+    }
+  }
+}

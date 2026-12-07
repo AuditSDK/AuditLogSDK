@@ -1,0 +1,251 @@
+# Integrating AuditLog into any application
+
+This guide shows how to emit audit events from your product using `@auditlog/sdk`, and how to run or connect to the AuditLog platform.
+
+## What you need
+
+1. **An AuditLog API endpoint** (self-hosted or future managed cloud)
+2. **An ingest API key** scoped to your tenant
+3. **The TypeScript SDK** in your application
+
+```
+Your app  ──@auditlog/sdk──▶  AuditLog API  ──stream──▶  Worker  ──▶  MongoDB
+                                                                  │
+                                                         Investigation UI
+```
+
+---
+
+## 1. Install the SDK
+
+```bash
+npm install @auditlog/sdk @auditlog/schema
+# pnpm add @auditlog/sdk @auditlog/schema
+# yarn add @auditlog/sdk @auditlog/schema
+```
+
+Until packages are published to npm, install from the monorepo path or a git tag:
+
+```bash
+# local monorepo (during development)
+pnpm add @auditlog/sdk@workspace:* @auditlog/schema@workspace:*
+
+# or from GitHub after you push tags
+npm install github:AuditSDK/AuditLogSDK#v0.1.0
+```
+
+---
+
+## 2. Configure environment variables
+
+```bash
+AUDIT_API_URL=https://audit.example.com   # or http://localhost:3001
+AUDIT_API_KEY=dev-ingest-key              # ingest-scoped key
+AUDIT_TENANT_ID=acme-prod
+AUDIT_SOURCE=urn:service:billing-api
+```
+
+Never ship ingest keys in browser code. Emit audits from your **backend**, workers, or trusted services.
+
+---
+
+## 3. Create a shared client
+
+```ts
+// src/lib/audit.ts
+import { AuditClient } from "@auditlog/sdk";
+
+export const audit = new AuditClient({
+  endpoint: process.env.AUDIT_API_URL!,
+  apiKey: process.env.AUDIT_API_KEY!,
+  source: process.env.AUDIT_SOURCE ?? "urn:service:app",
+  tenantId: process.env.AUDIT_TENANT_ID!,
+  batchSize: 20,          // auto-flush after N events
+  flushIntervalMs: 2000,  // and/or every 2s
+});
+```
+
+Call `await audit.close()` on process shutdown so buffered events are flushed.
+
+---
+
+## 4. Emit events on meaningful actions
+
+### Successful action
+
+```ts
+await audit.success("user.role_change", {
+  type: "com.acme.user.role_changed",
+  actor: {
+    id: req.user.id,
+    type: "user",
+    email: req.user.email,
+    ip: req.ip,
+    roles: req.user.roles,
+  },
+  target: { id: targetUser.id, type: "user", name: targetUser.name },
+  changes: [
+    { field: "role", before: "viewer", after: "admin" },
+  ],
+  correlation_id: req.id,
+  metadata: { ticket: "SEC-123" },
+});
+```
+
+### Failed / denied action
+
+```ts
+await audit.failure("user.delete", {
+  type: "com.acme.user.delete",
+  actor: { id: req.user.id, type: "user" },
+  target: { id: userId, type: "user" },
+  status_detail: "insufficient privileges",
+});
+```
+
+### Full control with `emit`
+
+```ts
+await audit.emit({
+  type: "com.acme.payment.captured",
+  subject: paymentId,
+  data: {
+    activity_name: "payment.capture",
+    category_name: "finance",
+    class_name: "transaction",
+    severity: "medium",
+    status: "success",
+    tenant_id: "acme-prod", // optional if client has tenantId
+    actor: { id: "svc_payments", type: "service" },
+    target: { id: paymentId, type: "payment" },
+  },
+}, { flush: true });
+```
+
+Sensitive fields such as `password`, `token`, `api_key`, and similar keys are **automatically redacted** before events leave the SDK/API.
+
+---
+
+## 5. Framework recipes
+
+### Express / Fastify / NestJS
+
+Create the client once at boot. Emit inside route handlers or domain services after the business action succeeds or fails. Flush on `SIGINT` / `SIGTERM`.
+
+```ts
+process.on("SIGTERM", async () => {
+  await audit.close();
+  process.exit(0);
+});
+```
+
+### Next.js (App Router)
+
+Emit only from **Server Actions**, Route Handlers, or Node runtime code — not from client components.
+
+```ts
+"use server";
+import { audit } from "@/lib/audit";
+
+export async function updateProfile(formData: FormData) {
+  // ... mutate DB ...
+  await audit.success("profile.update", {
+    actor: { id: session.userId, type: "user" },
+    target: { id: session.userId, type: "user" },
+    changes: [{ field: "displayName", after: String(formData.get("name")) }],
+  });
+}
+```
+
+### Background jobs / workers
+
+Use the same client. Prefer `{ flush: true }` after each job batch so events are not lost if the worker exits.
+
+---
+
+## 6. Event design guidelines
+
+| Field | Guidance |
+|---|---|
+| `activity_name` | Stable verb noun, e.g. `user.login`, `invoice.void` |
+| `type` | Reverse-DNS CloudEvents type, e.g. `com.acme.user.login` |
+| `source` | Stable service URN, e.g. `urn:service:billing-api` |
+| `actor` | Who did it (user, service, system, api_key) |
+| `target` | What was affected |
+| `changes` | Before/after for mutable fields |
+| `correlation_id` | Tie related events across services |
+
+Do **not** put secrets, raw card numbers, or session tokens in metadata. Redaction is a safety net, not a license to log secrets.
+
+---
+
+## 7. Query and investigate
+
+With a **query**-scoped API key:
+
+```bash
+# search
+curl -H "Authorization: Bearer $AUDIT_QUERY_KEY" \
+  "$AUDIT_API_URL/v1/events?activity_name=user.login&from=2026-12-01&to=2026-12-07"
+
+# facets for UI dropdowns
+curl -H "Authorization: Bearer $AUDIT_QUERY_KEY" \
+  "$AUDIT_API_URL/v1/meta/facets"
+
+# integrity
+curl -H "Authorization: Bearer $AUDIT_QUERY_KEY" \
+  "$AUDIT_API_URL/v1/integrity/verify"
+```
+
+Or use the Investigation dashboard (`apps/dashboard`) for filters, timelines, and chain verification.
+
+---
+
+## 8. Self-host the platform (for your app to talk to)
+
+```bash
+git clone https://github.com/AuditSDK/AuditLogSDK.git
+cd AuditLogSDK
+pnpm install && pnpm build
+docker compose up -d mongo redis
+
+STREAM_DRIVER=redis pnpm --filter @auditlog/api dev
+STREAM_DRIVER=redis pnpm --filter @auditlog/worker dev
+pnpm --filter @auditlog/dashboard dev
+```
+
+Point your app’s `AUDIT_API_URL` at the API (`http://localhost:3001` locally).
+
+Default local keys (tenant `demo`):
+
+| Key | Scopes |
+|---|---|
+| `dev-ingest-key` | ingest |
+| `dev-query-key` | query, verify |
+| `dev-admin-key` | ingest, query, verify |
+
+Production: set `AUDIT_API_KEYS` as  
+`key:tenantId:scopes:name` (scopes pipe-separated), comma-separated for multiple keys.
+
+---
+
+## 9. Checklist before production
+
+- [ ] Ingest keys only on servers; rotate regularly
+- [ ] One `source` URN per service
+- [ ] Consistent `activity_name` vocabulary across teams
+- [ ] `correlation_id` / `request_id` for cross-service traces
+- [ ] Graceful shutdown flushes the SDK buffer
+- [ ] Dashboard or SIEM consumers use query-scoped keys
+- [ ] Periodically call `/v1/integrity/verify` (or the Integrity UI)
+
+---
+
+## 10. Schema reference
+
+- TypeScript types + Zod: `@auditlog/schema`
+- JSON Schema: `@auditlog/schema/json-schema`
+- Envelope: CloudEvents 1.0 compatible
+- Classification fields: OCSF-inspired (mapping only; not claiming OCSF compliance)
+
+For publishing the packages themselves, see [PUBLISHING.md](./PUBLISHING.md).

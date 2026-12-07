@@ -1,0 +1,58 @@
+{
+  "name": "@auditlog/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for emitting CloudEvents-compatible audit events to AuditLog",
+  "license": "MIT",
+  "author": "AuditLog Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AuditSDK/AuditLogSDK.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/AuditSDK/AuditLogSDK#readme",
+  "bugs": {
+    "url": "https://github.com/AuditSDK/AuditLogSDK/issues"
+  },
+  "keywords": [
+    "audit",
+    "audit-log",
+    "cloudevents",
+    "security",
+    "compliance",
+    "observability"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm run build && pnpm test"
+  },
+  "dependencies": {
+    "@auditlog/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
