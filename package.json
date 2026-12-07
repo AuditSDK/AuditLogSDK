@@ -10,7 +10,9 @@
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean && rm -rf node_modules",
     "demo:emit": "tsx examples/emit-demo.ts",
-    "smoke": "bash scripts/smoke.sh"
+    "smoke": "bash scripts/smoke.sh",
+    "start:console": "docker compose up --build",
+    "stop:console": "docker compose down"
   },
   "devDependencies": {
     "tsx": "^4.19.2",

@@ -1,6 +1,8 @@
 # Integrating AuditLog into any application
 
-This guide shows how to emit audit events from your product using `@auditsdk/sdk`, and how to run or connect to the AuditLog platform.
+This guide shows how to emit audit events from your product using `@auditsdk/sdk`.
+
+Mental model: your apps are producers (like Bull producers); the **Audit console** (self-hosted via Compose, or cloud soon) is the board you open to inspect everything.
 
 ## What you need
 

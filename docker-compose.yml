@@ -30,6 +30,7 @@ services:
       - "3001:3001"
     environment:
       PORT: "3001"
+      STREAM_DRIVER: redis
       REDIS_URL: redis://redis:6379
       MONGO_URL: mongodb://mongo:27017
       MONGO_DB: auditlog
@@ -46,6 +47,7 @@ services:
       dockerfile: Dockerfile
       target: worker
     environment:
+      STREAM_DRIVER: redis
       REDIS_URL: redis://redis:6379
       MONGO_URL: mongodb://mongo:27017
       MONGO_DB: auditlog

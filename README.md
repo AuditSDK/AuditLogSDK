@@ -1,45 +1,43 @@
 # AuditLogSDK
 
-Open-source audit logging platform: one event schema, easy ingest via SDK, stream/process at scale, tamper-evident storage, and an investigation UI.
+**Bull Board for audit logs** — spin up a console, open the UI, and watch every login, permission change, and failed action in one place.
 
-**Self-host today.** A **managed cloud option is coming soon** — same SDK; you’ll only change the API URL and key.
+Self-host today. **Managed cloud coming soon** (same SDK — change only the URL and API key).
 
-## Value
+## The experience
 
-- Faster incident response with full event traceability
-- Compliance-ready append-only audit trails
-- Better insights into user and service behavior
-- Improved security posture via redaction, tenant isolation, and hash-chain integrity
+| You do | You get |
+|---|---|
+| `docker compose up` | Live investigation dashboard at http://localhost:3000 |
+| `npm i @auditsdk/sdk` in your apps | Events stream into that console automatically |
+| Filter by activity, date, actor, status | Trace incidents without digging through app logs |
 
-## Deployment options
-
-| Option | Status | What you run |
-|---|---|---|
-| **Self-hosted** | Available now | API, worker, dashboard, MongoDB, Redis |
-| **Managed cloud** | Coming soon | Nothing — point the SDK at the cloud endpoint |
-
-- Full self-host guide: **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)**
-- App integration guide: **[docs/INTEGRATION.md](docs/INTEGRATION.md)**
-
-## Architecture
+Same mental model as queue UIs (Bull Board, Arena, etc.): **one ops console**, your services just publish into it.
 
 ```
-Your app ──▶ @auditsdk/sdk ──▶ NestJS API (/v1/events)
-                                   │
-                                   ▼
-                         Redis Streams (or Mongo outbox)
-                                   │
-                                   ▼
-                                Worker
-                                   │
-                                   ▼
-                          MongoDB (append-only)
-                                   │
-                                   ▼
-                         Investigation dashboard
+Your apps  ──@auditsdk/sdk──▶  Audit console (API + worker + UI)
+                                      │
+                               search · timeline · integrity
 ```
 
-## Install the SDK (any Node/TypeScript app)
+## Quick start (self-host like a service)
+
+```bash
+git clone https://github.com/AuditSDK/AuditLogSDK.git
+cd AuditLogSDK
+docker compose up --build
+```
+
+Open **http://localhost:3000** — that’s your audit board.
+
+| Surface | URL |
+|---|---|
+| Dashboard (the console) | http://localhost:3000 |
+| Ingest / query API | http://localhost:3001 |
+
+Default keys (tenant `demo`): `dev-ingest-key`, `dev-query-key`, `dev-admin-key`.
+
+Wire an app:
 
 ```bash
 npm install @auditsdk/sdk @auditsdk/schema
@@ -49,10 +47,10 @@ npm install @auditsdk/sdk @auditsdk/schema
 import { AuditClient } from "@auditsdk/sdk";
 
 const audit = new AuditClient({
-  endpoint: process.env.AUDIT_API_URL!, // self-hosted or future cloud URL
-  apiKey: process.env.AUDIT_API_KEY!,
+  endpoint: "http://localhost:3001",
+  apiKey: "dev-ingest-key",
   source: "urn:service:billing",
-  tenantId: "acme-prod",
+  tenantId: "demo",
 });
 
 await audit.success("invoice.void", {
@@ -64,69 +62,36 @@ await audit.success("invoice.void", {
 await audit.close();
 ```
 
-## Quick start — self-host locally
+Refresh the dashboard — the event is there (filters, timeline, integrity check).
 
-```bash
-git clone https://github.com/AuditSDK/AuditLogSDK.git
-cd AuditLogSDK
-pnpm install && pnpm build
-docker compose up -d mongo redis
+## Deployment options
 
-# terminal 1 — API
-STREAM_DRIVER=redis pnpm --filter @auditsdk/api dev
+| Option | Status | What you run |
+|---|---|---|
+| **Self-hosted console** | Available now | One Compose stack (or api + worker + dashboard) |
+| **Managed cloud** | Coming soon | Nothing — point the SDK at the cloud URL |
 
-# terminal 2 — worker
-STREAM_DRIVER=redis pnpm --filter @auditsdk/worker dev
+When cloud launches: keep the same `@auditsdk/sdk` code; only swap `AUDIT_API_URL` + `AUDIT_API_KEY`.
 
-# terminal 3 — dashboard
-pnpm --filter @auditsdk/dashboard dev
-```
+## Docs
 
-| Service | URL |
+- **[Self-hosting](docs/SELF_HOSTING.md)** — Compose, env vars, production checklist  
+- **[Integration](docs/INTEGRATION.md)** — emit events from any Node/TS app  
+- **[Publishing](docs/PUBLISHING.md)** — npm release process  
+
+## What you get in the console
+
+- Activity / type / status / date-range filters  
+- Event timeline + detail view  
+- Tamper-evident hash-chain verification  
+- Tenant isolation + sensitive-field redaction  
+
+## Packages
+
+| Package | Role |
 |---|---|
-| API | http://localhost:3001 |
-| Dashboard | http://localhost:3000 |
-
-Default local keys (tenant `demo`): `dev-ingest-key` (ingest), `dev-query-key` (query/verify), `dev-admin-key` (all).
-
-```bash
-pnpm demo:emit
-pnpm smoke
-```
-
-Or bring everything up with Compose: `docker compose up --build`.
-
-Details, env vars, and production checklist: **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)**.
-
-## Managed cloud (coming soon)
-
-When cloud launches you will:
-
-1. Keep `@auditsdk/sdk` / `@auditsdk/schema` unchanged.
-2. Set `AUDIT_API_URL` to the cloud endpoint and use a cloud-issued API key.
-3. Optionally stop running the self-hosted stack.
-
-Announcements will land in this repo and on the [@auditsdk](https://www.npmjs.com/org/auditsdk) npm packages.
-
-## Monorepo
-
-```
-apps/api          Ingest + query API
-apps/worker       Stream → MongoDB processor
-apps/dashboard    Investigation UI
-packages/schema   → @auditsdk/schema
-packages/sdk      → @auditsdk/sdk
-docs/SELF_HOSTING.md
-docs/INTEGRATION.md
-docs/PUBLISHING.md
-```
-
-## Security fundamentals
-
-- Tenant isolation via API keys
-- Automatic sensitive-field redaction
-- Append-only storage + per-tenant SHA-256 hash chain
-- Scoped keys: ingest vs query/verify
+| [`@auditsdk/sdk`](https://www.npmjs.com/package/@auditsdk/sdk) | Emit events from your services |
+| [`@auditsdk/schema`](https://www.npmjs.com/package/@auditsdk/schema) | Types, validation, integrity helpers |
 
 ## License
 
