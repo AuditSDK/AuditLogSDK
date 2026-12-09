@@ -9,9 +9,11 @@ import { AuditClient } from "../packages/sdk/src/client";
 async function main() {
   const client = new AuditClient({
     endpoint: process.env.API_URL ?? "http://localhost:3001",
+    // Prefer a key from the setup wizard / Settings. Env bootstrap keys
+    // only work when the api_keys collection is empty.
     apiKey: process.env.API_KEY ?? "dev-ingest-key",
     source: "urn:service:demo-app",
-    tenantId: "demo",
+    tenantId: process.env.AUDIT_PROJECT_ID ?? "demo",
     flushIntervalMs: 0,
   });
 

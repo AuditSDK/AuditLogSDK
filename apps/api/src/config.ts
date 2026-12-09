@@ -46,5 +46,13 @@ export const config = {
   mongoDb: process.env.MONGO_DB ?? "auditlog",
   /** redis (default) or mongo outbox when Redis is unavailable */
   streamDriver: (process.env.STREAM_DRIVER ?? "redis") as "redis" | "mongo",
+  /**
+   * Bootstrap API keys from env. Used only when the `api_keys` collection
+   * is empty (dev convenience). After the setup wizard mints DB keys,
+   * those become the source of truth.
+   */
   apiKeys: parseApiKeys(process.env.AUDIT_API_KEYS),
+  apiKeyPepper: process.env.API_KEY_PEPPER ?? "dev-api-key-pepper-change-me",
+  adminSessionSecret:
+    process.env.ADMIN_SESSION_SECRET ?? "dev-admin-session-secret-change-me",
 };

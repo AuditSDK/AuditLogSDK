@@ -7,7 +7,7 @@ Mental model: your apps are producers (like Bull producers); the **Audit console
 ## What you need
 
 1. **An AuditLog API endpoint** — [self-host now](./SELF_HOSTING.md); **managed cloud coming soon**
-2. **An ingest API key** scoped to your tenant
+2. **An ingest API key** from the console Settings (or starter keys from the setup wizard)
 3. **The TypeScript SDK** in your application
 
 ```
@@ -42,12 +42,12 @@ npm install github:AuditSDK/AuditLogSDK#v0.1.0
 
 ```bash
 AUDIT_API_URL=https://audit.example.com   # or http://localhost:3001
-AUDIT_API_KEY=dev-ingest-key              # ingest-scoped key
-AUDIT_TENANT_ID=acme-prod
+AUDIT_API_KEY=ask_ingest_…                # from Settings (shown once at create)
+AUDIT_PROJECT_ID=prj_…                    # project id (= tenant_id on events)
 AUDIT_SOURCE=urn:service:billing-api
 ```
 
-Never ship ingest keys in browser code. Emit audits from your **backend**, workers, or trusted services.
+Never ship ingest keys in browser code. Emit audits from your **backend**, workers, or trusted services. The dashboard uses admin email/password sessions — not SDK keys.
 
 ---
 
@@ -61,7 +61,7 @@ export const audit = new AuditClient({
   endpoint: process.env.AUDIT_API_URL!,
   apiKey: process.env.AUDIT_API_KEY!,
   source: process.env.AUDIT_SOURCE ?? "urn:service:app",
-  tenantId: process.env.AUDIT_TENANT_ID!,
+  tenantId: process.env.AUDIT_PROJECT_ID!,
   batchSize: 20,          // auto-flush after N events
   flushIntervalMs: 2000,  // and/or every 2s
 });

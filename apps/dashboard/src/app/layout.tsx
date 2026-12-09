@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { NavAuth } from "@/components/NavAuth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -33,8 +33,7 @@ export default function RootLayout({
               Audit<span>Log</span>
             </div>
             <nav className="topnav">
-              <Link href="/">Investigate</Link>
-              <Link href="/integrity">Integrity</Link>
+              <NavAuth />
             </nav>
           </header>
           {children}

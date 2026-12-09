@@ -35,6 +35,8 @@ services:
       MONGO_URL: mongodb://mongo:27017
       MONGO_DB: auditlog
       CORS_ORIGIN: http://localhost:3000
+      API_KEY_PEPPER: ${API_KEY_PEPPER:-change-me-api-key-pepper}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-change-me-admin-session-secret}
     depends_on:
       mongo:
         condition: service_healthy
@@ -66,7 +68,7 @@ services:
       - "3000:3000"
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_API_KEY: dev-admin-key
+      API_INTERNAL_URL: http://api:3001
     depends_on:
       - api
 

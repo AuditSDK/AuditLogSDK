@@ -22,22 +22,22 @@ Your apps  ──@auditsdk/sdk──▶  Audit console (API + worker + UI)
 
 ## Quick start (self-host like a service)
 
+**You need:** Docker Engine + Compose v2, ~2 GB RAM free, ports `3000`/`3001` open. Compose runs Mongo, Redis, API, worker, and the dashboard for you. Full checklist: [Self-hosting requirements](docs/SELF_HOSTING.md#requirements).
+
 ```bash
 git clone https://github.com/AuditSDK/AuditLogSDK.git
 cd AuditLogSDK
 docker compose up --build
 ```
 
-Open **http://localhost:3000** — that’s your audit board.
+Open **http://localhost:3000** — complete the first-run wizard (project + admin), copy the starter API keys, then sign in to the board.
 
 | Surface | URL |
 |---|---|
 | Dashboard (the console) | http://localhost:3000 |
 | Ingest / query API | http://localhost:3001 |
 
-Default keys (tenant `demo`): `dev-ingest-key`, `dev-query-key`, `dev-admin-key`.
-
-Wire an app:
+Wire an app with a key from **Settings → API keys** (and the project id as `tenantId`):
 
 ```bash
 npm install @auditsdk/sdk @auditsdk/schema
@@ -48,9 +48,9 @@ import { AuditClient } from "@auditsdk/sdk";
 
 const audit = new AuditClient({
   endpoint: "http://localhost:3001",
-  apiKey: "dev-ingest-key",
+  apiKey: process.env.AUDIT_API_KEY!, // ask_ingest_… from Settings
   source: "urn:service:billing",
-  tenantId: "demo",
+  tenantId: process.env.AUDIT_PROJECT_ID!, // project id from Settings
 });
 
 await audit.success("invoice.void", {
@@ -62,7 +62,7 @@ await audit.success("invoice.void", {
 await audit.close();
 ```
 
-Refresh the dashboard — the event is there (filters, timeline, integrity check).
+Refresh Investigate — the event is there (filters, timeline, integrity check).
 
 ## Deployment options
 
